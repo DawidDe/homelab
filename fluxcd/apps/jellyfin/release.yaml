@@ -16,6 +16,8 @@ spec:
         kind: HelmRepository
         name: jellyfin
   values:
+    metrics:
+      enabled: true
     persistence:
       config:
         enabled: true
