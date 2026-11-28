@@ -54,9 +54,8 @@ spec:
                   name: prometheus-operator
                   key: cert
               keySecret:
-                secret:
-                  name: prometheus-operator
-                  key: key
+                name: prometheus-operator
+                key: key
     alertmanager:
       enabled: false
     grafana:
