@@ -47,10 +47,10 @@ spec:
             tlsConfig:
               cert:
                 secret:
-                  name: prometheus-operator
+                  name: prometheus-operator-secrets
                   key: cert
               keySecret:
-                name: prometheus-operator
+                name: prometheus-operator-secrets
                 key: key
     alertmanager:
       enabled: false
