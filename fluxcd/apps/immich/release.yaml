@@ -30,6 +30,8 @@ spec:
           accessMode: ReadWriteOnce
           storageClass: longhorn
     immich:
+      metrics:
+        enabled: true
       persistence:
         library:
           existingClaim: immich-library

@@ -41,6 +41,7 @@ spec:
     prometheus:
       agentMode: true
       prometheusSpec:
+        serviceMonitorSelectorNilUsesHelmValues: false
         remoteWrite:
           - url: https://prometheus.dawidde.de/api/v1/write
             basicAuth:
