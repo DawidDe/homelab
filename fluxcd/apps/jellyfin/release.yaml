@@ -16,11 +16,12 @@ spec:
         kind: HelmRepository
         name: jellyfin
   values:
+    service:
+      portName: http
     metrics:
       enabled: true
       serviceMonitor:
         enabled: true
-        port: service
     persistence:
       config:
         enabled: true
