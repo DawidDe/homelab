@@ -44,13 +44,19 @@ spec:
         serviceMonitorSelectorNilUsesHelmValues: false
         remoteWrite:
           - url: https://prometheus.dawidde.de/api/v1/write
-            basicAuth:
-              username:
-                name: prometheus-operator-secrets
-                key: username
-              password:
-                name: prometheus-operator-secrets
-                key: password
+            tlsConfig:
+              ca:
+                secret:
+                  name: prometheus-operator
+                  key: ca
+              cert:
+                secret:
+                  name: prometheus-operator
+                  key: cert
+              keySecret:
+                secret:
+                  name: prometheus-operator
+                  key: key
     alertmanager:
       enabled: false
     grafana:
