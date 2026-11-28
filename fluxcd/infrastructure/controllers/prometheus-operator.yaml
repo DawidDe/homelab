@@ -45,10 +45,6 @@ spec:
         remoteWrite:
           - url: https://prometheus.dawidde.de/api/v1/write
             tlsConfig:
-              ca:
-                secret:
-                  name: prometheus-operator
-                  key: ca
               cert:
                 secret:
                   name: prometheus-operator
