@@ -1,0 +1,30 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: fluxer
+  namespace: fluxer
+spec:
+  interval: 30m
+  timeout: 10m
+  chartRef:
+    kind: OCIRepository
+    name: fluxer
+  values:
+    domain: fluxer.dawidde.de
+    persistence:
+      size: 20Gi
+      storageClass: longhorn
+    ingress:
+      enabled: false
+  releaseName: fluxer
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  test:
+    enable: true
+  driftDetection:
+    mode: enabled
