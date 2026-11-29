@@ -8,5 +8,5 @@ public-resources:
     targets:
       - site: kubernetes
         method: http
-        hostname: immich-server.immich.svc.cluster.local
-        port: 2283
+        hostname: fluxer.fluxer.svc.cluster.local
+        port: 8080
