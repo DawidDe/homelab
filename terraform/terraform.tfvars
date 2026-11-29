@@ -14,7 +14,7 @@ talos_worker = {
     cpu_cores   = 10
     cpu_threads = 5
     memory      = 16384
-    disk_space  = 30
+    disk_space  = 60
     mac_address = "BC:24:11:F4:67:6D"
 }
 
