@@ -7,14 +7,9 @@ metadata:
 spec:
   interval: 30m
   timeout: 10m
-  chart:
-    spec:
-      chart: newt
-      version: "1.5.x"
-      interval: 12h
-      sourceRef:
-        kind: HelmRepository
-        name: newt
+  chartRef:
+    kind: OCIRepository
+    name: newt
   values:
     newtInstances:
       - name: main
