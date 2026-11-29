@@ -1,0 +1,12 @@
+---
+public-resources:
+  vault:
+    name: Fluxer
+    policy: base
+    protocol: http
+    full-domain: fluxer.domain.de
+    targets:
+      - site: kubernetes
+        method: http
+        hostname: immich-server.immich.svc.cluster.local
+        port: 2283
