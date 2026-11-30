@@ -48,10 +48,6 @@ spec:
               concurrency: 1
             faceDetection:
               concurrency: 1
-            facialRecognition:
-              concurrency: 1
-            duplicateDetection:
-              concurrency: 1
             ocr:
               concurrency: 1
           ffmpeg:
