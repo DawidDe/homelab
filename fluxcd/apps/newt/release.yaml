@@ -24,3 +24,30 @@ spec:
     enable: true
   driftDetection:
     mode: enabled
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: ServiceAccount
+              name: newt-newt-sa
+            patch: |-
+              - op: replace
+                path: /metadata/labels/helm.sh~1chart
+                value: "newt-1.6.0_94756878f44a"
+          - target:
+              kind: Service
+              name: newt-newt-main
+            patch: |-
+              - op: replace
+                path: /metadata/labels/helm.sh~1chart
+                value: "newt-1.6.0_94756878f44a"
+          - target:
+              kind: Deployment
+              name: newt-newt-main
+            patch: |-
+              - op: replace
+                path: /metadata/labels/helm.sh~1chart
+                value: "newt-1.6.0_94756878f44a"
+              - op: replace
+                path: /spec/template/metadata/labels/helm.sh~1chart
+                value: "newt-1.6.0_94756878f44a"
