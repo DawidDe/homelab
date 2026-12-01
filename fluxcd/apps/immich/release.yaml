@@ -11,8 +11,8 @@ spec:
     kind: OCIRepository
     name: immich
   valuesFrom:
-    kind: ConfigMap
-    name: immich
+    - kind: ConfigMap
+      name: immich
   releaseName: immich
   install:
     remediation:
