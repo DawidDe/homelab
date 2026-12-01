@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - repository.yaml
   - release.yaml
+  - config.yaml
   - secrets.yaml
   - cluster.yaml
   - pvs.yaml
