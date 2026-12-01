@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: newt
+  namespace: newt
+data:
+  newtInstances:
+    - name: main
+      enabled: true
+      auth:
+        existingSecretName: newt-secrets
+        keys:
+          endpointKey: PANGOLIN_ENDPOINT
+          idKey: NEWT_ID
+          secretKey: NEWT_SECRET
+      configPersistence:
+        enabled: true
+        mountPath: "/var/lib/newt"
+        fileName: "config.json"
+        type: emptyDir
+        existingClaim: ""
+      mtu: 1280
