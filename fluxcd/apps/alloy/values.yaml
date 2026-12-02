@@ -12,3 +12,13 @@ data:
         create: false
         name: alloy-config
         key: config.alloy
+      mounts:
+        - name: alloy-tls
+          mountPath: /etc/alloy/tls
+          readOnly: true
+    controller:
+      volumes:
+        extra:
+          - name: alloy-tls
+            secret:
+              secretName: alloy-secrets
