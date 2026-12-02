@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "dependencyDashboardApproval": false,
-
+  "platformAutomerge": true,
   "flux": {
     "managerFilePatterns": [
       "/fluxcd/apps/.+\\.ya?ml$/",
@@ -11,9 +11,13 @@
   },
   "packageRules": [
     {
+      "matchManagers": ["!flux"],
+      "enabled": false
+    },
+    {
       "matchManagers": ["flux"],
       "matchUpdateTypes": ["minor","patch", "pin", "digest"],
-      "enabled": false
+      "automerge": true
     }
   ]
 }
