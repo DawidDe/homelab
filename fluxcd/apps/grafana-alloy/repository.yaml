@@ -1,0 +1,12 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: alloy
+  namespace: alloy
+spec:
+  interval: 12h
+  url: oci://ghcr.io/grafana/helm-charts/alloy
+  ref:
+    tag: 1.16.0
+    digest: sha256:b55a879497d59b66b65c9147d1e4fe3d25f93e18aff046bdf014fbcf8871ea87

@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alloy-config
+  namespace: alloy
+data:
+  config.alloy: |
+    logging {
+      level = "info"
+      format = "logfmt"
+    }
+
+    prometheus.remote_write "default" {
+      endpoint {
+        url = "https://prometheus.dawidde.de/api/v1/write"
+        tls_config {
+          cert_file = "/etc/alloy/tls/tls.crt"
+          key_file = "/etc/alloy/tls/tls.key"
+        }
+      }
+    }
+
+    loki.write "default" {
+      endpoint {
+        url = "https://loki.dawidde.de/loki/api/v1/push"
+        tls_config {
+          cert_file = "/etc/alloy/tls/tls.crt"
+          key_file = "/etc/alloy/tls/tls.key"
+        }
+      }
+    }
