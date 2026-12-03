@@ -6,16 +6,99 @@ metadata:
 data:
   config.alloy: |
     logging {
-      level = "info"
+      level  = "info"
       format = "logfmt"
     }
 
+    // --- Kubernetes Discovery ---
+    discovery.kubernetes "pods" {
+      role = "pod"
+    }
+
+    discovery.kubernetes "nodes" {
+      role = "node"
+    }
+
+    discovery.kubernetes "services" {
+      role = "service"
+    }
+
+    // --- Logs: Relabel & Ship Pod Logs to Loki ---
+    discovery.relabel "pod_logs" {
+      targets = discovery.kubernetes.pods.targets
+
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_container_name"]
+        target_label  = "container"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_node_name"]
+        target_label  = "node"
+      }
+    }
+
+    loki.source.kubernetes "pods" {
+      targets    = discovery.relabel.pod_logs.output
+      forward_to = [loki.write.default.receiver]
+    }
+
+    // --- Metrics: Scrape Alloy + Annotated Pods/Services ---
+    prometheus.scrape "alloy" {
+      targets    = [{"__address__" = "localhost:12345", "job" = "alloy"}]
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    discovery.relabel "annotated_pods" {
+      targets = discovery.kubernetes.pods.targets
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_scrape"]
+        action        = "keep"
+        regex         = "true"
+      }
+      rule {
+        source_labels = ["__address__", "__meta_kubernetes_pod_annotation_prometheus_io_port"]
+        action        = "replace"
+        regex         = "([^:]+)(?::\\d+)?;(\\d+)"
+        replacement   = "$1:$2"
+        target_label  = "__address__"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_path"]
+        action        = "replace"
+        target_label  = "__metrics_path__"
+        regex         = "(.+)"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+    }
+
+    prometheus.scrape "pods" {
+      targets    = discovery.relabel.annotated_pods.output
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // --- Outputs (mTLS) ---
     prometheus.remote_write "default" {
       endpoint {
         url = "https://prometheus.dawidde.de/api/v1/write"
         tls_config {
           cert_file = "/etc/alloy/tls/tls.crt"
-          key_file = "/etc/alloy/tls/tls.key"
+          key_file  = "/etc/alloy/tls/tls.key"
         }
       }
     }
@@ -25,7 +108,7 @@ data:
         url = "https://loki.dawidde.de/loki/api/v1/push"
         tls_config {
           cert_file = "/etc/alloy/tls/tls.crt"
-          key_file = "/etc/alloy/tls/tls.key"
+          key_file  = "/etc/alloy/tls/tls.key"
         }
       }
     }
