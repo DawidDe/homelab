@@ -8,8 +8,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/fosrl/helm-charts/newt
   ref:
-    tag: 1.6.0
-    digest: sha256:94756878f44ae4da5e998fd443725ee9161a51996422f17ea80237ea57d09c03
+    tag: 1.6.1
+    digest: sha256:d87fa54e3c8a780724a0a4cb6d05ebc7aeb68e799879612a92453a5e81588dbd
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
