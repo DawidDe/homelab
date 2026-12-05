@@ -15,8 +15,9 @@ spec:
         values.yaml: |
           cluster:
             name: "prod"
+
           destinations:
-            metrics:
+            prometheus:
               type: prometheus
               url: "https://prometheus.{{ .baseDomain }}/api/prom/push"
               auth:
@@ -24,7 +25,7 @@ spec:
               tls:
                 ca: "{{ .caCert }}"
                 key: "{{ .caKey }}"
-            logs:
+            loki:
               type: loki
               url: "https://loki.{{ .baseDomain }}/loki/api/v1/push"
               auth:
@@ -32,25 +33,30 @@ spec:
               tls:
                 ca: "{{ .caCert }}"
                 key: "{{ .caKey }}"
+
           clusterMetrics:
             enabled: true
-            collector: metrics
+
+          hostMetrics:
+            enabled: true
+
           prometheusOperatorObjects:
             enabled: true
-            collector: metrics
+
           podLogsViaKubernetesApi:
             enabled: true
-            collector: logs
-          applicationObservability:
-            enabled: false
-            collector: receiver
+
+          telemetryServices:
+            kube-state-metrics:
+              deploy: true
+            node-exporter:
+              deploy: true
+
           collectors:
-            metrics:
+            alloy-metrics:
               presets: [clustered, statefulset]
-            logs: 
-              presets: [filesystem-log-reader, daemonset]
-#            receiver:
-#              presets: [deployment]
+            alloy-logs:
+              presets: [daemonset, filesystem-log-reader]
   data:
     - secretKey: caCert
       remoteRef:
