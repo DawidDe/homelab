@@ -24,9 +24,9 @@ spec:
                 type: none
               tls:
                 cert: |
-                  {{ .caCert | indent 8 }}
+                  {{ .caCert }}
                 key: |
-                  {{ .caKey | indent 8 }}
+                  {{ .caKey }}
             loki:
               type: loki
               url: "https://loki.{{ .baseDomain }}/loki/api/v1/push"
@@ -34,9 +34,9 @@ spec:
                 type: none
               tls:
                 cert: |
-                  {{ .caCert | indent 8 }}
+                  {{ .caCert }}
                 key: |
-                  {{ .caKey | indent 8 }}
+                  {{ .caKey }}
 
           clusterMetrics:
             enabled: true
