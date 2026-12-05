@@ -12,7 +12,7 @@ spec:
     name: immich-config
     template:
       data:
-        immich-config: |
+        immich-config.yaml: |
           job:
             backgroundTask:
               concurrency: 2
@@ -32,7 +32,7 @@ spec:
             threads: 4
           oauth:
             enabled: true
-            issuerUrl: 
+            issuerUrl: "{{ .oidcIssuerUrl }}"
             clientId: "{{ .oidcClientId }}"
             clientSecret: "{{ .oidcClientSecret }}"
           notifications:
@@ -47,21 +47,22 @@ spec:
                 username: "{{ .smtpUsername }}"
                 password: "{{ .smtpPassword }}"
   data:
+    - secretKey: oidcIssuerUrl
+      remoteRef:
+        key: kv/kubernetes/immich
+        property: oidcIssuerUrl
     - secretKey: oidcClientId
       remoteRef:
         key: kv/kubernetes/immich
         property: oidcClientId
-
     - secretKey: oidcClientSecret
       remoteRef:
         key: kv/kubernetes/immich
         property: oidcClientSecret
-
     - secretKey: smtpUsername
       remoteRef:
         key: kv/kubernetes/immich
         property: smtpUsername
-
     - secretKey: smtpPassword
       remoteRef:
         key: kv/kubernetes/immich
