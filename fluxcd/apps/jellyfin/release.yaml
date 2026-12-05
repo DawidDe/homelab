@@ -15,25 +15,10 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: jellyfin
-  values:
-    service:
-      portName: http
-    metrics:
-      enabled: true
-      serviceMonitor:
-        enabled: true
-    persistence:
-      config:
-        enabled: true
-        accessMode: ReadWriteOnce
-        size: 5Gi
-        storageClass: "longhorn"
-      media:
-        enabled: true
-        type: pvc
-        accessMode: ReadWriteOnce
-        size: 5Gi
-        existingClaim: "jellyfin-media"
+  valuesFrom:
+    - kind: ConfigMap
+      name: jellyfin-values
+      valuesKey: values.yaml
   releaseName: jellyfin
   install:
     remediation:
