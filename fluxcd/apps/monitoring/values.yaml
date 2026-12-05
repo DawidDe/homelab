@@ -42,15 +42,15 @@ spec:
             enabled: true
             collector: logs
           applicationObservability:
-            enabled: true
+            enabled: false
             collector: receiver
           collectors:
             metrics:
               presets: [clustered, statefulset]
             logs: 
               presets: [filesystem-log-reader, daemonset]
-            receiver:
-              presets: [deployment]
+#            receiver:
+#              presets: [deployment]
   data:
     - secretKey: caCert
       remoteRef:
