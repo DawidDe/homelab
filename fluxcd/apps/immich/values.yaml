@@ -31,7 +31,7 @@ data:
           storageClass: longhorn
 
     immich:
-      configurationKind: ConfigMap
+      configurationKind: Secret
       existingConfiguration: immich-config
       metrics:
         enabled: true
