@@ -10,13 +10,10 @@ spec:
   chartRef:
     kind: OCIRepository
     name: fluxer
-  values:
-    domain: fluxer.dawidde.de
-    persistence:
-      size: 20Gi
-      storageClass: longhorn
-    ingress:
-      enabled: false
+  valuesFrom:
+    - kind: ConfigMap
+      name: fluxer-values
+      valuesKey: values.yaml
   releaseName: fluxer
   install:
     remediation:

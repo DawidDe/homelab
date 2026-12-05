@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: jellyfini-values
+  name: jellyfin-values
   namespace: jellyfin
 data:
   values.yaml: |
