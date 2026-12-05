@@ -1,0 +1,12 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: monitoring
+  namespace: monitoring
+spec:
+  interval: 12h
+  url: ghcr.io/grafana/helm-charts/k8s-monitoring
+  ref:
+    tag: 4.6.2
+    digest: sha256:4ae68683ac2eb7027741eab5a51868fc46f853fbc72b97f742fb899636a88b6d

@@ -1,0 +1,55 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: monitoring-values
+  namespace: monitoring
+spec:
+  refreshInterval: "15s"
+  secretStoreRef:
+    name: vault-secret-store
+    kind: ClusterSecretStore
+  target:
+    name: monitoring-values
+    template:
+      data:
+        values.yaml: |
+          cluster:
+            name: "prod"
+          destinations:
+            metrics:
+              type: prometheus
+              url: "https://prometheus.{{ .prometheusUrl }}/api/prom/push"
+              auth:
+                type: none
+              tls:
+                ca: "{{ .caCert }}"
+                key: "{{ .caKey }}"
+            logs:
+              type: loki
+              url: "https://loki.{{ .lokiUrl }}/loki/api/v1/push"
+              auth:
+                type: none
+              tls:
+                ca: "{{ .caCert }}"
+                key: "{{ .caKey }}"
+          clusterMetrics:
+            enabled: true
+          prometheusOperatorObjects:
+            enabled: true
+          podLogsViaKubernetesApi:
+            enabled: true
+          applicationObservability:
+            enabled: true
+  data:
+    - secretKey: caCert
+      remoteRef:
+        key: kv/kubernetes/monitoring
+        property: caCert
+    - secretKey: caKey
+      remoteRef:
+        key: kv/kubernetes/monitoring
+        property: caKey
+    - secretKey: baseDomain
+      remoteRef:
+        key: kv/global
+        property: baseDomain
