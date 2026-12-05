@@ -12,7 +12,8 @@ spec:
     name: immich
   valuesFrom:
     - kind: ConfigMap
-      name: immich
+      name: immich-values
+      valuesKey: values.yaml
   releaseName: immich
   install:
     remediation:
