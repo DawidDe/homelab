@@ -19,7 +19,7 @@ spec:
           destinations:
             prometheus:
               type: prometheus
-              url: "https://prometheus.{{ .baseDomain }}/api/prom/push"
+              url: "https://prometheus.{{ .baseDomain }}/api/v1/write"
               auth:
                 type: none
               tls:
@@ -56,7 +56,7 @@ spec:
 
           podLogsViaKubernetesApi:
             enabled: true
-            collector: alloy-logs
+            collector: alloy-metrics
 
           telemetryServices:
             kube-state-metrics:
@@ -67,8 +67,6 @@ spec:
           collectors:
             alloy-metrics:
               presets: [clustered, statefulset]
-            alloy-logs:
-              presets: [daemonset, filesystem-log-reader]
   data:
     - secretKey: caCert
       remoteRef:
