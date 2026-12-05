@@ -23,16 +23,20 @@ spec:
               auth:
                 type: none
               tls:
-                ca: "{{ .caCert }}"
-                key: "{{ .caKey }}"
+                cert: |
+                  {{ .caCert | indent 18 }}
+                key: |
+                  {{ .caKey | indent 18 }}
             loki:
               type: loki
               url: "https://loki.{{ .baseDomain }}/loki/api/v1/push"
               auth:
                 type: none
               tls:
-                ca: "{{ .caCert }}"
-                key: "{{ .caKey }}"
+                cert: |
+                  {{ .caCert | indent 18 }}
+                key: |
+                  {{ .caKey | indent 18 }}
 
           clusterMetrics:
             enabled: true
