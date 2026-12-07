@@ -30,6 +30,8 @@ spec:
               concurrency: 1
           ffmpeg:
             threads: 4
+          passwordLogin:
+            enabled: false
           oauth:
             enabled: true
             issuerUrl: "{{ .oidcIssuerUrl }}"
