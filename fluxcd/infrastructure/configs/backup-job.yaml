@@ -2,14 +2,31 @@
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
-  name: backup
+  name: weekly-full-backup
+  namespace: longhorn-system
+spec:
+  cron: "0 21 * * 0"
+  task: "backup-force-create"
+  groups:
+  - default
+  retentionPolicy: "age-based"
+  retain: "336h"
+  concurrency: 2
+  parameters:
+    full-backup-interval: "1"
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: hourly-diff-backup
   namespace: longhorn-system
 spec:
   cron: "0 * * * *"
   task: "backup"
   groups:
   - default
-  retain: 168
+  retentionPolicy: "age-based"
+  retain: "168h"
   concurrency: 2
   parameters:
-    full-backup-interval: "168"
+    full-backup-interval: "0"
