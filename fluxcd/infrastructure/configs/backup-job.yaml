@@ -10,7 +10,7 @@ spec:
   groups:
   - default
   retentionPolicy: "age-based"
-  retain: "336h"
+  retainAge: "336h"
   concurrency: 2
   parameters:
     full-backup-interval: "1"
@@ -26,7 +26,7 @@ spec:
   groups:
   - default
   retentionPolicy: "age-based"
-  retain: "168h"
+  retainAge: "168h"
   concurrency: 2
   parameters:
     full-backup-interval: "0"
