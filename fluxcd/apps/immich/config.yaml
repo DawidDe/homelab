@@ -13,23 +13,6 @@ spec:
     template:
       data:
         immich-config.yaml: |
-          job:
-            backgroundTask:
-              concurrency: 2
-            thumbnailGeneration:
-              concurrency: 2
-            metadataExtraction:
-              concurrency: 2
-            videoConversion:
-              concurrency: 1
-            smartSearch:
-              concurrency: 1
-            faceDetection:
-              concurrency: 1
-            ocr:
-              concurrency: 1
-          ffmpeg:
-            threads: 4
           passwordLogin:
             enabled: false
           oauth:
@@ -37,6 +20,7 @@ spec:
             issuerUrl: "{{ .oidcIssuerUrl }}"
             clientId: "{{ .oidcClientId }}"
             clientSecret: "{{ .oidcClientSecret }}"
+            autoLaunch: true
           notifications:
             smtp:
               enabled: true
@@ -48,7 +32,13 @@ spec:
                 ignoreCert: false
                 username: "{{ .smtpUsername }}"
                 password: "{{ .smtpPassword }}"
+          server:
+            externalDomain: "https://immich.{{ .baseDomain }}"
   data:
+    - secretKey: baseDomain
+      remoteRef:
+        key: kv/global
+        property: baseDomain
     - secretKey: oidcIssuerUrl
       remoteRef:
         key: kv/kubernetes/immich
