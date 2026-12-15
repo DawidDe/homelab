@@ -8,5 +8,5 @@ spec:
   interval: 12h
   url: oci://ghcr.io/grafana/helm-charts/alloy
   ref:
-    tag: 1.16.1
-    digest: sha256:1404eb7365e41ecddc7511ad5e4e0e976ff35b60c98535ad14624eed7a9318bc
+    tag: 1.17.0
+    digest: sha256:6210a850475c0e6aaba496b07c6b9c1f5413444fb29b40b7a39f21a02a8094d7
