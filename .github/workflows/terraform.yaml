@@ -10,6 +10,10 @@ on:
       - "terraform/**"
   workflow_dispatch:
 
+defaults:
+  run:
+    working-directory: terraform
+
 jobs:
   tflint:
     runs-on: ubuntu-latest
