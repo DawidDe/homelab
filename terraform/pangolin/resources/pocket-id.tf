@@ -3,7 +3,7 @@ data "pangolin_site" "thor" {
 }
 
 resource "pangolin_resource" "pocket-id" {
-    name = "Pocket-ID"
+    name = "Pocket ID"
     subdomain = "pocket-id"
     domain_id = "domain1"
 
