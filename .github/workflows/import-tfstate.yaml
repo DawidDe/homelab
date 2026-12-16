@@ -38,17 +38,26 @@ jobs:
       - name: Discover existing resources
         id: discover
         run: |
-          # Create a temporary discovery config
           cat > discover.tf << 'EOF'
           data "pangolin_sites" "all" {}
           data "pangolin_resources" "all" {}
 
           output "sites" {
-            value = { for s in data.pangolin_sites.all.sites : s.name => s.id }
+            value = [
+              for s in data.pangolin_sites.all.sites : {
+                id   = s.id
+                name = s.name
+              }
+            ]
           }
 
           output "resources" {
-            value = { for r in data.pangolin_resources.all.resources : r.name => r.id }
+            value = [
+              for r in data.pangolin_resources.all.resources : {
+                id   = r.id
+                name = r.name
+              }
+            ]
           }
           EOF
 
@@ -59,11 +68,9 @@ jobs:
           echo "=== Resources ==="
           terraform output -json resources | jq .
 
-          # Export for later steps
           echo "SITES=$(terraform output -json sites)" >> $GITHUB_ENV
           echo "RESOURCES=$(terraform output -json resources)" >> $GITHUB_ENV
 
-          # Cleanup discovery
           rm discover.tf
           rm -f terraform.tfstate terraform.tfstate.backup
 
@@ -71,9 +78,21 @@ jobs:
         run: |
           set -e
 
-          # --- Sites ---
-          HEIMDALL_ID=$(echo "$SITES" | jq -r '.["Heimdall"] // empty')
-          THOR_ID=$(echo "$SITES" | jq -r '.["Thor"] // empty')
+          # Helper: pick the first matching name (change logic if you need a specific one)
+          get_id_by_name() {
+            local json="$1"
+            local name="$2"
+            echo "$json" | jq -r --arg name "$name" \
+              '[.[] | select(.name == $name)] | first | .id // empty'
+          }
+
+          HEIMDALL_ID=$(get_id_by_name "$SITES" "Heimdall")
+          THOR_ID=$(get_id_by_name "$SITES" "Thor")
+          POCKET_ID=$(get_id_by_name "$RESOURCES" "Pocket-ID")
+
+          echo "Heimdall ID: ${HEIMDALL_ID:-not found}"
+          echo "Thor ID:     ${THOR_ID:-not found}"
+          echo "Pocket-ID:   ${POCKET_ID:-not found}"
 
           if [ -n "$HEIMDALL_ID" ]; then
             echo "Importing Heimdall site (id=$HEIMDALL_ID)"
@@ -88,9 +107,6 @@ jobs:
           else
             echo "WARNING: Thor site not found"
           fi
-
-          # --- Resource ---
-          POCKET_ID=$(echo "$RESOURCES" | jq -r '.["Pocket-ID"] // empty')
 
           if [ -n "$POCKET_ID" ]; then
             echo "Importing Pocket-ID resource (id=$POCKET_ID)"
