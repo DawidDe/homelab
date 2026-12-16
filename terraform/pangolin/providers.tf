@@ -10,7 +10,7 @@ terraform {
 }
 
 provider "pangolin" {
-    url = "https://pangolin.${var.base_domain}"
+    url = "https://pangolin.${var.base_domain}/api/v1"
     api_key = var.pangolin_api_key
     org_id = "homelab"
 }
