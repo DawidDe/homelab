@@ -114,7 +114,7 @@ jobs:
             local json="$1"
             local name="$2"
             echo "$json" | jq -r --arg name "$name" \
-              '[.[] | select(.name == $name)] | first | .id // empty'
+              '[.[] | select((.name | ascii_downcase) == ($name | ascii_downcase))] | first | .id // empty'
           }
 
           HEIMDALL_ID=$(get_id_by_name "$SITES" "Heimdall")
@@ -150,11 +150,16 @@ jobs:
         run: |
           set -e
 
-          RESOURCE_ID=$(terraform state show -json 'module.resources.pangolin_resource.pocket-id' | jq -r '.values.id')
+          RESOURCE_ID=$(terraform state show -json 'module.resources.pangolin_resource.pocket-id' 2>/dev/null | jq -r '.values.id // empty')
+
+          if [ -z "$RESOURCE_ID" ] || [ "$RESOURCE_ID" = "null" ]; then
+            echo "WARNING: Pocket-ID resource not in state, skipping target discovery"
+            exit 0
+          fi
 
           cat > discover_targets.tf << EOF
           data "pangolin_resource_targets" "pocket" {
-            resource_id = "$RESOURCE_ID"
+            resource_id = $RESOURCE_ID
           }
 
           output "targets" {
@@ -162,7 +167,6 @@ jobs:
           }
           EOF
 
-          # Target ONLY the data source so Terraform doesn't try to apply unimported resources
           terraform apply -target=data.pangolin_resource_targets.pocket -auto-approve -input=false > /dev/null
 
           echo "=== Targets ==="
@@ -170,7 +174,7 @@ jobs:
 
           TARGET_ID=$(terraform output -json targets | jq -r 'to_entries[0].value // empty')
 
-          # Remove temporary file before importing
+          # Remove temporary discover_targets.tf file before importing
           rm -f discover_targets.tf
 
           if [ -n "$TARGET_ID" ]; then
