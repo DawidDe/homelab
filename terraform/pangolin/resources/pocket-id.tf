@@ -1,14 +1,14 @@
 resource "pangolin_resource" "pocket-id" {
     name = "Pocket-ID"
     subdomain = "pocket-id"
-    domain_id = "domain1"
+    domain_id = "1"
 
     mode = "http"
 }
 
 resource "pangolin_target" "pocket-id" {
     resource_id = pangolin_resource.pocket-id.id
-    site_id = "thor"
+    site_id = pangolin_site.thor.id
 
     method = "http"
     ip = "pocket-id"
