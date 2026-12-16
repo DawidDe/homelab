@@ -4,6 +4,8 @@ resource "pangolin_resource" "omni" {
     domain_id = "domain1"
 
     mode = "http"
+
+    sso = false
 }
 
 resource "pangolin_target" "omni" {
@@ -31,6 +33,8 @@ resource "pangolin_resource" "omni-api" {
     domain_id = "domain1"
 
     mode = "http"
+
+    sso = false
 }
 
 resource "pangolin_target" "omni-api" {
@@ -58,6 +62,8 @@ resource "pangolin_resource" "omni-kube" {
     domain_id = "domain1"
 
     mode = "http"
+
+    sso = false
 }
 
 resource "pangolin_target" "omni-kube" {
