@@ -8,8 +8,8 @@ spec:
   interval: 12h
   url: oci://ghcr.io/grafana/helm-charts/k8s-monitoring
   ref:
-    tag: 4.6.3
-    digest: sha256:9239297be8874735bcc04f47f51975b977d05a9f2c3927ea426791b2d2fbc00c
+    tag: 4.6.4
+    digest: sha256:0af833387b96e156d944394b597f11bebd186d25bf97c8b2474b9c86658d99c7
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
