@@ -1,5 +1,5 @@
 data "pangolin_site" "thor" {
-    name = "thor"
+    nice_id = "thor"
 }
 
 resource "pangolin_resource" "pocket-id" {
