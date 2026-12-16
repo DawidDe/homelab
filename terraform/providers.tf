@@ -8,5 +8,9 @@ terraform {
       source  = "pocket-id/pocketid"
       version = "~> 2.6"
     }
+    pangolin = {
+      source  = "stackopshq/pangolin"
+      version = "1.7.1"
+    }
   }
 }
