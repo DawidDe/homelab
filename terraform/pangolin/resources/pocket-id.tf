@@ -1,16 +1,14 @@
-data "pangolin_domains" "all" {}
-
 resource "pangolin_resource" "pocket-id" {
     name = "Pocket-ID"
     subdomain = "pocket-id"
-    domain_id = data.pangolin_domains.all.domains[0].domain_id
+    domain_id = "domain1"
 
     mode = "http"
 }
 
 resource "pangolin_target" "pocket-id" {
     resource_id = pangolin_resource.pocket-id.id
-    site_id = pangolin_site.thor.id
+    site_id = "thor"
 
     method = "http"
     ip = "pocket-id"
