@@ -12,6 +12,10 @@ on:
       - "terraform/pocket-id/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   tflint:
     runs-on: ubuntu-latest
@@ -70,12 +74,24 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y age
 
+      - name: Find latest state artifact run ID
+        id: last_artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=$(gh api \
+            "/repos/${{ github.repository }}/actions/artifacts?name=tfstate-${{ matrix.stack }}" \
+            --jq '[.artifacts[] | select(.expired == false)][0].workflow_run.id // ""')
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
       - name: Download previous state (if exists)
+        if: steps.last_artifact.outputs.run_id != ''
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           name: tfstate-${{ matrix.stack }}
           path: terraform/${{ matrix.stack }}
+          run-id: ${{ steps.last_artifact.outputs.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Decrypt state
         run: |
@@ -103,7 +119,6 @@ jobs:
       - name: Encrypt state
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
-          # Extract public key from the private key for encryption
           PUBLIC_KEY=$(echo "$AGE_KEY" | age-keygen -y)
           age -r "$PUBLIC_KEY" -o terraform.tfstate.age terraform.tfstate
           rm -f terraform.tfstate terraform.tfstate.backup tfplan
@@ -115,4 +130,3 @@ jobs:
           name: tfstate-${{ matrix.stack }}
           path: terraform/${{ matrix.stack }}/terraform.tfstate.age
           retention-days: 90
-          overwrite: true
