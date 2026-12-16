@@ -38,6 +38,28 @@ jobs:
       - name: Discover existing resources
         id: discover
         run: |
+          set -e
+
+          # Work in a clean temporary directory so real resources are not loaded
+          DISCOVERY_DIR=$(mktemp -d)
+          cd "$DISCOVERY_DIR"
+
+          # Minimal provider config (copy from your real stack)
+          cat > providers.tf << 'EOF'
+          terraform {
+            required_providers {
+              pangolin = {
+                source  = "stackopshq/pangolin"
+                version = "~> 1.7"
+              }
+            }
+          }
+
+          provider "pangolin" {
+            # Credentials come from environment variables
+          }
+          EOF
+
           cat > discover.tf << 'EOF'
           data "pangolin_sites" "all" {}
           data "pangolin_resources" "all" {}
@@ -61,6 +83,13 @@ jobs:
           }
           EOF
 
+          # Pass the same credentials the real stack uses
+          export TF_VAR_pangolin_api_key="${{ secrets.PANGOLIN_API_KEY }}"
+          # If your provider needs url / org_id, set them here too:
+          # export PANGOLIN_URL="https://your-pangolin.example.com"
+          # export PANGOLIN_ORG_ID="your-org"
+
+          terraform init -input=false > /dev/null
           terraform apply -auto-approve -input=false > /dev/null
 
           echo "=== Sites ==="
@@ -68,11 +97,13 @@ jobs:
           echo "=== Resources ==="
           terraform output -json resources | jq .
 
+          # Export for the import step
           echo "SITES=$(terraform output -json sites)" >> $GITHUB_ENV
           echo "RESOURCES=$(terraform output -json resources)" >> $GITHUB_ENV
 
-          rm discover.tf
-          rm -f terraform.tfstate terraform.tfstate.backup
+          # Cleanup
+          cd -
+          rm -rf "$DISCOVERY_DIR"
 
       - name: Import resources
         run: |
