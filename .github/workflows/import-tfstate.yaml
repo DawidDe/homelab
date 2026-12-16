@@ -63,6 +63,7 @@ jobs:
 
           provider "pangolin" {
             api_key = var.pangolin_api_key
+            org_id = "homelab"
           }
           EOF
 
