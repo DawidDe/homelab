@@ -31,12 +31,12 @@ jobs:
         uses: terraform-linters/setup-tflint@v6
         with:
           cache: true
-      
+
       - name: Init TFLint plugins
         run: tflint --init
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      
+
       - name: Run TFLint
         run: tflint -f compact
 
@@ -51,11 +51,12 @@ jobs:
       run:
         working-directory: terraform/${{ matrix.stack }}
     concurrency:
-      group: terraform-${{ matrix.stack }}-{{ github.ref }}
+      group: terraform-${{ matrix.stack }}-${{ github.ref }}
       cancel-in-progress: false
     env:
       TF_VAR_base_domain: ${{ vars.BASE_DOMAIN }}
       TF_VAR_pangolin_api_key: ${{ secrets.PANGOLIN_API_KEY }}
+      AGE_KEY: ${{ secrets.TF_STATE_AGE_KEY }}
 
     steps:
       - name: Checkout
@@ -63,6 +64,27 @@ jobs:
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
+
+      - name: Install age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y age
+
+      - name: Download previous state (if exists)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: tfstate-${{ matrix.stack }}
+          path: terraform/${{ matrix.stack }}
+
+      - name: Decrypt state
+        run: |
+          if [ -f terraform.tfstate.age ]; then
+            echo "$AGE_KEY" | age -d -i - -o terraform.tfstate terraform.tfstate.age
+            echo "Decrypted existing state"
+          else
+            echo "No previous state found – starting fresh"
+          fi
 
       - name: Terraform Init
         run: terraform init -input=false
@@ -77,3 +99,20 @@ jobs:
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: terraform apply -auto-approve -input=false tfplan
+
+      - name: Encrypt state
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          # Extract public key from the private key for encryption
+          PUBLIC_KEY=$(echo "$AGE_KEY" | age-keygen -y)
+          age -r "$PUBLIC_KEY" -o terraform.tfstate.age terraform.tfstate
+          rm -f terraform.tfstate terraform.tfstate.backup tfplan
+
+      - name: Upload encrypted state
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfstate-${{ matrix.stack }}
+          path: terraform/${{ matrix.stack }}/terraform.tfstate.age
+          retention-days: 90
+          overwrite: true
