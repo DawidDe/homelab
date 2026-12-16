@@ -16,6 +16,8 @@ jobs:
     env:
       TF_VAR_base_domain: ${{ vars.BASE_DOMAIN }}
       TF_VAR_pangolin_api_key: ${{ secrets.PANGOLIN_API_KEY }}
+      PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
+      PANGOLIN_URL: https://api.pangolin.${{ vars.BASE_DOMAIN }}
       AGE_KEY: ${{ secrets.TF_STATE_AGE_KEY }}
 
     steps:
@@ -44,7 +46,6 @@ jobs:
           DISCOVERY_DIR=$(mktemp -d)
           cd "$DISCOVERY_DIR"
 
-          # Minimal provider config (copy from your real stack)
           cat > providers.tf << 'EOF'
           terraform {
             required_providers {
@@ -55,8 +56,13 @@ jobs:
             }
           }
 
+          variable "pangolin_api_key" {
+            type      = string
+            sensitive = true
+          }
+
           provider "pangolin" {
-            # Credentials come from environment variables
+            api_key = var.pangolin_api_key
           }
           EOF
 
@@ -83,12 +89,6 @@ jobs:
           }
           EOF
 
-          # Pass the same credentials the real stack uses
-          export TF_VAR_pangolin_api_key="${{ secrets.PANGOLIN_API_KEY }}"
-          # If your provider needs url / org_id, set them here too:
-          export PANGOLIN_URL="https://api.pangolin.${vars.BASE_DOMAIN}"
-          # export PANGOLIN_ORG_ID="your-org"
-
           terraform init -input=false > /dev/null
           terraform apply -auto-approve -input=false > /dev/null
 
@@ -97,11 +97,11 @@ jobs:
           echo "=== Resources ==="
           terraform output -json resources | jq .
 
-          # Export for the import step
-          echo "SITES=$(terraform output -json sites)" >> $GITHUB_ENV
-          echo "RESOURCES=$(terraform output -json resources)" >> $GITHUB_ENV
+          # Compact to single-line JSON so $GITHUB_ENV parses properly
+          echo "SITES=$(terraform output -json sites | jq -c .)" >> "$GITHUB_ENV"
+          echo "RESOURCES=$(terraform output -json resources | jq -c .)" >> "$GITHUB_ENV"
 
-          # Cleanup
+          # Cleanup temporary discovery directory
           cd -
           rm -rf "$DISCOVERY_DIR"
 
@@ -109,7 +109,6 @@ jobs:
         run: |
           set -e
 
-          # Helper: pick the first matching name (change logic if you need a specific one)
           get_id_by_name() {
             local json="$1"
             local name="$2"
@@ -150,12 +149,11 @@ jobs:
         run: |
           set -e
 
-          # Get the resource ID we just imported
           RESOURCE_ID=$(terraform state show -json 'module.resources.pangolin_resource.pocket-id' | jq -r '.values.id')
 
           cat > discover_targets.tf << EOF
           data "pangolin_resource_targets" "pocket" {
-            resource_id = $RESOURCE_ID
+            resource_id = "$RESOURCE_ID"
           }
 
           output "targets" {
@@ -163,12 +161,16 @@ jobs:
           }
           EOF
 
-          terraform apply -auto-approve -input=false > /dev/null
+          # Target ONLY the data source so Terraform doesn't try to apply unimported resources
+          terraform apply -target=data.pangolin_resource_targets.pocket -auto-approve -input=false > /dev/null
 
           echo "=== Targets ==="
           terraform output -json targets | jq .
 
           TARGET_ID=$(terraform output -json targets | jq -r 'to_entries[0].value // empty')
+
+          # Remove temporary file before importing
+          rm -f discover_targets.tf
 
           if [ -n "$TARGET_ID" ]; then
             echo "Importing target (id=$TARGET_ID)"
@@ -176,8 +178,6 @@ jobs:
           else
             echo "WARNING: No target found for Pocket-ID"
           fi
-
-          rm discover_targets.tf
 
       - name: Show final state
         run: terraform state list
