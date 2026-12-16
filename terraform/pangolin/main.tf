@@ -3,5 +3,6 @@ module "sites" {
 }
 
 module "resources" {
-    source = "./resources"
+  source = "./resources"
+  thor_site_id = module.sites.thor_site_id
 }

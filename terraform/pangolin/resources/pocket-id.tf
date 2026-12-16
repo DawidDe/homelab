@@ -1,7 +1,3 @@
-data "pangolin_site" "thor" {
-    nice_id = "thor"
-}
-
 resource "pangolin_resource" "pocket-id" {
     name = "Pocket ID"
     subdomain = "pocket-id"
@@ -12,7 +8,7 @@ resource "pangolin_resource" "pocket-id" {
 
 resource "pangolin_target" "pocket-id" {
     resource_id = pangolin_resource.pocket-id.id
-    site_id = data.pangolin_site.thor.id
+    site_id = var.thor_site_id
 
     method = "http"
     ip = "pocket-id"
