@@ -1,4 +1,6 @@
-data "pangolin_sites" "all" {}
+data "pangolin_site" "thor" {
+    name = "thor"
+}
 
 resource "pangolin_resource" "pocket-id" {
     name = "Pocket-ID"
@@ -10,7 +12,7 @@ resource "pangolin_resource" "pocket-id" {
 
 resource "pangolin_target" "pocket-id" {
     resource_id = pangolin_resource.pocket-id.id
-    site_id = pangolin_site.thor.id
+    site_id = data.pangolin_site.thor.id
 
     method = "http"
     ip = "pocket-id"
