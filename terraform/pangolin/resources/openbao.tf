@@ -4,6 +4,8 @@ resource "pangolin_resource" "openbao" {
     domain_id = "domain1"
 
     mode = "http"
+
+    sso = false
 }
 
 resource "pangolin_target" "openbao" {

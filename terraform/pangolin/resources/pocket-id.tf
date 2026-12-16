@@ -4,6 +4,8 @@ resource "pangolin_resource" "pocket-id" {
     domain_id = "domain1"
 
     mode = "http"
+
+    sso = false
 }
 
 resource "pangolin_target" "pocket-id" {
