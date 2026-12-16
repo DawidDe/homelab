@@ -8,7 +8,7 @@ resource "pangolin_resource" "pocket-id" {
 
 resource "pangolin_target" "pocket-id" {
     resource_id = pangolin_resource.pocket-id.id
-    site_id = var.thor_site_id
+    site_id = var.heimdall_site_id
 
     method = "http"
     ip = "pocket-id"
