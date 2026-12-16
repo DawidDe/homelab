@@ -1,12 +1,18 @@
 ---
 public-resources:
-  vault:
+  immich:
     name: Immich
     policy: base
     protocol: http
     full-domain: immich.domain.de
     targets:
-      - site: kubernetes
+      - site: thor
         method: http
         hostname: immich-server.immich.svc.cluster.local
         port: 2283
+        healthcheck:
+          enabled: true
+          hostname: immich-server.immich.svc.cluster.local
+          port: 2283
+          path: /api/server/ping
+          status: 200

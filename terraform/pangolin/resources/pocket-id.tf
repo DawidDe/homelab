@@ -1,3 +1,5 @@
+data "pangolin_domains" "all" {}
+
 resource "pangolin_resource" "pocket-id" {
     name = "Pocket-ID"
     subdomain = "pocket-id"

@@ -1,0 +1,53 @@
+---
+public-resources:
+  loki:
+    name: Loki
+    policy: base
+    protocol: http
+    full-domain: loki.domain.de
+    auth:
+      mtls:
+        enabled: true
+        ca-certificates:
+          - |
+            -----BEGIN CERTIFICATE-----
+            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
+            rJevLpLzbVMx545f8J4QKA==
+            -----END CERTIFICATE-----
+    targets:
+      - site: heimdall
+        method: http
+        hostname: loki
+        port: 3100
+        healthcheck:
+          enabled: true
+          hostname: loki
+          port: 3100
+          path: /ready
+          status: 200

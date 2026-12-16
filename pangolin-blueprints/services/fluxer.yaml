@@ -1,12 +1,18 @@
 ---
 public-resources:
-  vault:
+  fluxer:
     name: Fluxer
     policy: base
     protocol: http
     full-domain: fluxer.domain.de
     targets:
-      - site: kubernetes
+      - site: thor
         method: http
         hostname: fluxer.fluxer.svc.cluster.local
         port: 8080
+        healthcheck:
+          enabled: true
+          hostname: fluxer.fluxer.svc.cluster.local
+          port: 8080
+          path: /_health
+          status: 200
