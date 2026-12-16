@@ -1,0 +1,150 @@
+name: Import existing Terraform state
+
+on:
+  workflow_dispatch:
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [pangolin]   # add pocket-id later if needed
+    defaults:
+      run:
+        working-directory: terraform/${{ matrix.stack }}
+    env:
+      TF_VAR_base_domain: ${{ vars.BASE_DOMAIN }}
+      TF_VAR_pangolin_api_key: ${{ secrets.PANGOLIN_API_KEY }}
+      AGE_KEY: ${{ secrets.TF_STATE_AGE_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false   # important for import
+
+      - name: Install age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y age jq
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Discover existing resources
+        id: discover
+        run: |
+          # Create a temporary discovery config
+          cat > discover.tf << 'EOF'
+          data "pangolin_sites" "all" {}
+          data "pangolin_resources" "all" {}
+
+          output "sites" {
+            value = { for s in data.pangolin_sites.all.sites : s.name => s.id }
+          }
+
+          output "resources" {
+            value = { for r in data.pangolin_resources.all.resources : r.name => r.id }
+          }
+          EOF
+
+          terraform apply -auto-approve -input=false > /dev/null
+
+          echo "=== Sites ==="
+          terraform output -json sites | jq .
+          echo "=== Resources ==="
+          terraform output -json resources | jq .
+
+          # Export for later steps
+          echo "SITES=$(terraform output -json sites)" >> $GITHUB_ENV
+          echo "RESOURCES=$(terraform output -json resources)" >> $GITHUB_ENV
+
+          # Cleanup discovery
+          rm discover.tf
+          rm -f terraform.tfstate terraform.tfstate.backup
+
+      - name: Import resources
+        run: |
+          set -e
+
+          # --- Sites ---
+          HEIMDALL_ID=$(echo "$SITES" | jq -r '.["Heimdall"] // empty')
+          THOR_ID=$(echo "$SITES" | jq -r '.["Thor"] // empty')
+
+          if [ -n "$HEIMDALL_ID" ]; then
+            echo "Importing Heimdall site (id=$HEIMDALL_ID)"
+            terraform import 'module.sites.pangolin_site.heimdall' "$HEIMDALL_ID"
+          else
+            echo "WARNING: Heimdall site not found"
+          fi
+
+          if [ -n "$THOR_ID" ]; then
+            echo "Importing Thor site (id=$THOR_ID)"
+            terraform import 'module.sites.pangolin_site.thor' "$THOR_ID"
+          else
+            echo "WARNING: Thor site not found"
+          fi
+
+          # --- Resource ---
+          POCKET_ID=$(echo "$RESOURCES" | jq -r '.["Pocket-ID"] // empty')
+
+          if [ -n "$POCKET_ID" ]; then
+            echo "Importing Pocket-ID resource (id=$POCKET_ID)"
+            terraform import 'module.resources.pangolin_resource.pocket-id' "$POCKET_ID"
+          else
+            echo "WARNING: Pocket-ID resource not found"
+          fi
+
+      - name: Discover + Import target
+        run: |
+          set -e
+
+          # Get the resource ID we just imported
+          RESOURCE_ID=$(terraform state show -json 'module.resources.pangolin_resource.pocket-id' | jq -r '.values.id')
+
+          cat > discover_targets.tf << EOF
+          data "pangolin_resource_targets" "pocket" {
+            resource_id = $RESOURCE_ID
+          }
+
+          output "targets" {
+            value = { for t in data.pangolin_resource_targets.pocket.targets : t.ip => t.id }
+          }
+          EOF
+
+          terraform apply -auto-approve -input=false > /dev/null
+
+          echo "=== Targets ==="
+          terraform output -json targets | jq .
+
+          TARGET_ID=$(terraform output -json targets | jq -r 'to_entries[0].value // empty')
+
+          if [ -n "$TARGET_ID" ]; then
+            echo "Importing target (id=$TARGET_ID)"
+            terraform import 'module.resources.pangolin_target.pocket-id' "$TARGET_ID"
+          else
+            echo "WARNING: No target found for Pocket-ID"
+          fi
+
+          rm discover_targets.tf
+
+      - name: Show final state
+        run: terraform state list
+
+      - name: Encrypt state
+        run: |
+          PUBLIC_KEY=$(echo "$AGE_KEY" | age-keygen -y)
+          age -r "$PUBLIC_KEY" -o terraform.tfstate.age terraform.tfstate
+          rm -f terraform.tfstate terraform.tfstate.backup
+
+      - name: Upload encrypted state
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfstate-${{ matrix.stack }}
+          path: terraform/${{ matrix.stack }}/terraform.tfstate.age
+          retention-days: 90
+          overwrite: true
