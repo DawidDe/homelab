@@ -86,7 +86,7 @@ jobs:
           # Pass the same credentials the real stack uses
           export TF_VAR_pangolin_api_key="${{ secrets.PANGOLIN_API_KEY }}"
           # If your provider needs url / org_id, set them here too:
-          # export PANGOLIN_URL="https://your-pangolin.example.com"
+          export PANGOLIN_URL="https://api.pangolin.${vars.BASE_DOMAIN}"
           # export PANGOLIN_ORG_ID="your-org"
 
           terraform init -input=false > /dev/null
