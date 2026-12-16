@@ -37,7 +37,7 @@ resource "pangolin_target" "omni-api" {
     resource_id = pangolin_resource.omni-api.id
     site_id = var.heimdall_site_id
 
-    method = "h2c"
+    method = "http"
     ip = "omni"
     port = 8090
 
