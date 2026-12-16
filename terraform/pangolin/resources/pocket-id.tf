@@ -20,8 +20,8 @@ resource "pangolin_target" "pocket-id" {
 
     hc_enabled = true
     hc_mode = "http"
-    hc_method = "http"
-    hc_scheme = "GET"
+    hc_method = "GET"
+    hc_scheme = "http"
     hc_hostname = "pocket-id"
     hc_port = 1411
     hc_path = "/"
