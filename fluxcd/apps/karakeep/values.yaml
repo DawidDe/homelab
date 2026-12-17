@@ -23,7 +23,7 @@ spec:
 
                     # Auth Settings
                     DISABLE_PASSWORD_AUTH: true
-                    OAUTH_WELLKNOWN_URL: https://pocketid.{{ .baseDomain }}/.well-known/openid-configuration
+                    OAUTH_WELLKNOWN_URL: https://pocket-id.{{ .baseDomain }}/.well-known/openid-configuration
                     OAUTH_CLIENT_ID: {{ .oidcClientId }}
                     OAUTH_CLIENT_SECRET: {{ .oidcClientSecret }}
             
