@@ -23,9 +23,11 @@ spec:
 
                     # Auth Settings
                     DISABLE_PASSWORD_AUTH: true
+                    OAUTH_PROVIDER_NAME: Pocket ID
                     OAUTH_WELLKNOWN_URL: https://pocket-id.{{ .baseDomain }}/.well-known/openid-configuration
                     OAUTH_CLIENT_ID: {{ .oidcClientId }}
                     OAUTH_CLIENT_SECRET: {{ .oidcClientSecret }}
+                    OAUTH_AUTO_REDIRECT: "true"
             
                     # SMTP Settings
                     SMTP_HOST: smtp.eu.mailgun.org
