@@ -8,8 +8,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/fluxerapp/charts/fluxer
   ref:
-    tag: 2026.1218.161330
-    digest: sha256:be5dc5dc8ea1c2b9c36b4f5814f3611df81e13e5577b28555f16c05153eca0ca
+    tag: 2026.1218.221741
+    digest: sha256:08215ea1ab41fbb1e14b56797efd0915d353665fb16adbbcc7dcb29be22f4d14
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
