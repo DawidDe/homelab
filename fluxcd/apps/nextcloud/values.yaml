@@ -16,6 +16,8 @@ spec:
         values.yaml: |
           nextcloud:
             host: nextcloud.{{ .baseDomain }}
+            trustedDomains:
+              - nextcloud.{{ .baseDomain }}
             existingSecret:
               enabled: true
               secretName: nextcloud-secrets
