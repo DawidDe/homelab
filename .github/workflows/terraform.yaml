@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [ pangolin, pocket-id ]
+        stack: [ pocket-id ]
     defaults:
       run:
         working-directory: terraform/${{ matrix.stack }}
