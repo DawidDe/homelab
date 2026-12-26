@@ -122,4 +122,10 @@
     after = [ "mnt-pool.mount" ];
     requires = [ "mnt-pool.mount" ];
   };
+
+  # Allow minecraft
+  networking.firewall.extraInputRules = ''
+    iifname { "end0", "br0" } tcp dport { 25565, 19132 } accept
+    iifname { "end0", "br0" } udp dport 19132 accept
+  '';
 }
