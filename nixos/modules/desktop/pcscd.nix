@@ -1,0 +1,9 @@
+{
+  ...
+}:
+
+{
+  services.pcscd = {
+    enable = true;
+  };
+}

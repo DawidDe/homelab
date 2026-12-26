@@ -1,0 +1,7 @@
+{
+  ...
+}:
+
+{
+  services.lvm.enable = true;
+}
