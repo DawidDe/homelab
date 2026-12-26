@@ -60,6 +60,7 @@ jobs:
     env:
       TF_VAR_base_domain: ${{ vars.BASE_DOMAIN }}
       TF_VAR_pangolin_api_key: ${{ secrets.PANGOLIN_API_KEY }}
+      TF_VAR_pocket_id_api_key: ${{ secrets.POCKET_ID_API_KEY }}
       AGE_KEY: ${{ secrets.TF_STATE_AGE_KEY }}
 
     steps:
