@@ -1,10 +1,6 @@
-variable "pangolin_api_key" {
+variable "incus_api_key" {
   type = string
   sensitive = true
-}
-
-variable "base_domain" {
-  type = string
 }
 
 variable "talos_controlplane" {

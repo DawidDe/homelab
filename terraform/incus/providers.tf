@@ -15,6 +15,6 @@ provider "incus" {
     remote {
         name = "thor"
         address = "https://192.168.178.3:8443"
-        token = ""
+        token = "${var.incus_api_key}"
     }
 }

@@ -63,6 +63,12 @@ spec:
               existingSecretPasswordKey: password
             global:
               storageClass: longhorn
+            master:
+              persistence:
+                enabled: false
+            replica:
+              persistence:
+                enabled: false
 
           collabora:
             enabled: true
