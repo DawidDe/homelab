@@ -21,6 +21,7 @@ spec:
               secretName: nextcloud-secrets
               usernameKey: username
               passwordKey: password
+              smtpHostKey: smtpHost
               smtpUsernameKey: smtpUsername
               smtpPasswordKey: smtpPassword
             mail:
@@ -28,7 +29,6 @@ spec:
               fromAddress: nextcloud
               domain: {{ .baseDomain }}
               smtp:
-                host: smtp.eu.mailgun.org
                 port: 465
                 secure: ssl
             objectStore:
