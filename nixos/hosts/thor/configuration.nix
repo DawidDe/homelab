@@ -58,9 +58,5 @@
     efiSysMountPoint = "/boot";
   };
 
-  boot.initrd = {
-    systemd.enable = true;
-  };
-
   system.stateVersion = "26.05";
 }

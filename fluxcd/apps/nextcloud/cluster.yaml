@@ -16,3 +16,20 @@ spec:
       owner: nextcloud
       secret:
         name: nextcloud-db-secrets
+  
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://nextcloud/
+      endpointURL: https://s3.test.com
+      s3Credentials:
+        accessKeyId:
+          key: nextcloud-backup-s3-secrets
+          name: accessId
+        secretAccessKey:
+          key: nextcloud-backup-s3-secrets
+          name: accessSecret
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
+    retentionPolicy: 30d
