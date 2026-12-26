@@ -1,0 +1,12 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: nextcloud
+  namespace: nextcloud
+spec:
+  interval: 12h
+  url: oci://ghcr.io/nextcloud/helm/nextcloud
+  ref:
+    tag: 9.4.7
+    digest: sha256:e685e17c83e5a561b67cc2bda6a0200ba8d3ca224509f34aa62a9905f85ca737

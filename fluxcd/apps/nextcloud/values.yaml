@@ -1,0 +1,89 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: nextcloud-values
+  namespace: nextcloud
+spec:
+  refreshInterval: "15s"
+  secretStoreRef:
+    name: vault-secret-store
+    kind: ClusterSecretStore
+  target:
+    name: nextcloud-values
+    template:
+      data:
+        values.yaml: |
+          nextcloud:
+            host: nextcloud.{{ .baseDomain }}
+            existingSecret:
+              enabled: true
+              secretName: nextcloud-secrets
+              usernameKey: username
+              passwordKey: password
+              smtpUsernameKey: smtpUsername
+              smtpPasswordKey: smtpPassword
+            mail:
+              enabled: true
+              fromAddress: nextcloud
+              domain: {{ .baseDomain }}
+              smtp:
+                host: smtp.eu.mailgun.org
+                port: 465
+                secure: ssl
+            objectStore:
+              s3:
+                enabled: true
+                bucket: nextcloud
+                existingSecret: nextcloud-s3-secrets
+                secretKeys:
+                  host: host
+                  accessKey: accessKey
+                  secretKey: secretKey
+
+          internalDatabase:
+            enabled: false
+
+          externalDatabase:
+            enabled: true
+            type: postgresql
+            host: nextcloud-database-rw.nextcloud.svc.cluster.local:5432
+            database: nextcloud
+            existingSecret:
+              enabled: true
+              secretName: nextcloud-db-secrets
+              usernameKey: username
+              passwordKey: password
+
+          redis:
+            enabled: true
+            auth:
+              enabled: true
+              existingSecret: nextcloud-redis-secrets
+              existingSecretPasswordKey: password
+            global:
+              storageClass: longhorn
+
+          collabora:
+            enabled: true
+            collabora:
+              aliasgroups:
+                - host: https://nextcloud.{{ .baseDomain }}:443
+              server_name: collabora.{{ .baseDomain }}
+              existingSecret:
+                enabled: true
+                secretName: nextcloud-collabora-secrets
+                usernameKey: username
+                passwordKey: password
+          
+          cronjob:
+            enabled: true
+
+          persistence:
+            enabled: true
+            storageClass: longhorn
+  data:
+    - secretKey: baseDomain
+      remoteRef:
+        key: kv/global
+        property: baseDomain
