@@ -11,7 +11,7 @@ spec:
     kind: OCIRepository
     name: nextcloud
   valuesFrom:
-    - kind: ConfigMap
+    - kind: Secret
       name: nextcloud-values
       valuesKey: values.yaml
   releaseName: nextcloud
