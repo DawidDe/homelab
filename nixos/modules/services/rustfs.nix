@@ -19,6 +19,9 @@
     group = "rustfs";
     settings = {
       RUSTFS_VOLUMES = "/mnt/pool/rustfs";
+      RUSTFS_ADDRESS = ":900";
+      RUSTFS_CONSOLE_ENABLE = true;
+      RUSTFS_CONSOLE_ADDRESS = ":9001";
     };
   };
 }

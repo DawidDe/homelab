@@ -25,6 +25,7 @@
     # Service modules
     ../../modules/services/cron.nix
     ../../modules/services/smb.nix
+    ../../modules/services/rustfs.nix
   ];
 
   # Host-specific configurations
