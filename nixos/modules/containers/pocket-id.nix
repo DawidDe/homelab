@@ -39,6 +39,7 @@
       APP_NAME = "Pocket ID";
       APP_URL = "https://pocket-id.dawidde.de";
       HOME_PAGE_URL = "/settings/apps";
+      ENABLED_FEATURES = ''["apis","apiKeys"]'';
 
       # Auth & Sessions
       SESSION_DURATION = "60";
@@ -51,7 +52,6 @@
       # User Management
       ALLOW_OWN_ACCOUNT_EDIT = "false";
       ALLOW_USER_SIGNUPS = "disabled";
-      LDAP_ENABLED = "false";
 
       # UI
       ACCENT_COLOR = "default";
