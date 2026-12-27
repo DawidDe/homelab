@@ -1,0 +1,75 @@
+name: Remove stale Pocket-ID Terraform state entry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  remove-state-entry:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      AGE_KEY: ${{ secrets.TF_STATE_AGE_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Install age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y age
+
+      - name: Find latest state artifact run ID
+        id: last_artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=$(gh api \
+            "/repos/${{ github.repository }}/actions/artifacts?name=tfstate-pocket-id&per_page=100" \
+            --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .workflow_run.id // ""')
+          test -n "$RUN_ID" || { echo "No Pocket-ID state artifact found" >&2; exit 1; }
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download previous state
+        uses: actions/download-artifact@v4
+        with:
+          name: tfstate-pocket-id
+          path: terraform/pocket-id
+          run-id: ${{ steps.last_artifact.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Decrypt state
+        working-directory: terraform/pocket-id
+        run: |
+          echo "$AGE_KEY" | age -d -i - -o terraform.tfstate terraform.tfstate.age
+
+      - name: Remove stale group from state
+        working-directory: terraform/pocket-id
+        run: |
+          terraform init -input=false
+          terraform state list | grep -Fxq 'module.groups.pocketid_group.users' || {
+            echo "Expected stale state address was not found" >&2
+            exit 1
+          }
+          terraform state rm module.groups.pocketid_group.users
+
+      - name: Encrypt updated state
+        working-directory: terraform/pocket-id
+        run: |
+          PUBLIC_KEY=$(echo "$AGE_KEY" | age-keygen -y)
+          age -r "$PUBLIC_KEY" -o terraform.tfstate.age terraform.tfstate
+          rm -f terraform.tfstate terraform.tfstate.backup
+
+      - name: Upload updated state
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfstate-pocket-id
+          path: terraform/pocket-id/terraform.tfstate.age
+          retention-days: 90
