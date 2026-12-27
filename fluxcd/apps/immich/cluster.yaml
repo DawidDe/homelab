@@ -42,10 +42,10 @@ spec:
       s3Credentials:
         accessKeyId:
           key: accessId
-          name: immich-backup-s3-secrets
+          name: backup-s3
         secretAccessKey:
           key: accessSecret
-          name: immich-backup-s3-secrets
+          name: backup-s3
       wal:
         compression: gzip
       data:
