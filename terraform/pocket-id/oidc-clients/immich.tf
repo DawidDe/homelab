@@ -10,7 +10,7 @@ resource "pocketid_client" "immich" {
   ]
 
   allowed_user_groups = [
-    "var.admins_group_id",
-    "var.users_group_id"
+    var.admins_group_id,
+    var.users_group_id
   ]
 }

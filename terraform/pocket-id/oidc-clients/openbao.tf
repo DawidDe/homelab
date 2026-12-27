@@ -6,6 +6,6 @@ resource "pocketid_client" "openbao" {
   callback_urls = []
 
   allowed_user_groups = [
-    "var.admins_group_id"
+    var.admins_group_id
   ]
 }

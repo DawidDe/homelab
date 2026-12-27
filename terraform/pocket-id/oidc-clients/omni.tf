@@ -8,6 +8,6 @@ resource "pocketid_client" "omni" {
   ]
 
   allowed_user_groups = [
-    "var.admins_group_id"
+    var.admins_group_id
   ]
 }
