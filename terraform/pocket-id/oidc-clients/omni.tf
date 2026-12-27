@@ -7,6 +7,8 @@ resource "pocketid_client" "omni" {
     "https://omni.${var.base_domain}/oidc/consume",
   ]
 
+  pkce_enabled = false
+
   allowed_user_groups = [
     var.admins_group_id
   ]
