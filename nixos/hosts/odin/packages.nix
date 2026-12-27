@@ -7,101 +7,102 @@
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [
-    # ── Core / System ─────────────────────────────────────────
+    # ── Core / System ────────────────────────────────────────
     bash
     bash-completion
-    nano
-    git
-    sudo
-    screen
     fastfetch
+    git
     htop
+    nano
+    screen
+    sudo
 
     # ── Desktop / Window Manager ─────────────────────────────
-    hyprlauncher
-    quickshell
-    kitty
-    hyprpolkitagent
-    hyprshot
+    greetd
     gtk3
     gtk4
-    greetd
+    hyprlauncher
+    hyprpolkitagent
+    hyprshot
+    kitty
+    quickshell
     wayscriber
 
     # ── Browsers / Productivity ──────────────────────────────
-    brave-origin
-    openvpn
-    libreoffice
-    vscodium
-    vscode-fhs
     antigravity
-    superfile
+    brave-origin
     drawio
-    yubioath-flutter
+    libreoffice
+    superfile
+    vscode-fhs
+    vscodium
 
     # ── Development / Programming ────────────────────────────
-    python314
-    uv
-    ruff
-    gitleaks
-    nodejs
-    #jdk21
-    jdk25
-    nodejs_22
-    ffmpeg
-    libopus
-    github-cli
-    rpi-imager
-    sops
     age
     age-plugin-yubikey
     bruno
+    cargo
+    ffmpeg
+    github-cli
+    gitleaks
+    #jdk21
+    jdk25
+    libopus
+    nodejs
+    nodejs_22
+    python314
+    rpi-imager
     ruff
     rustc
-    cargo
     rustup
+    sops
+    uv
+
     # ── Kubernetes / Infrastructure ──────────────────────────
+    cilium-cli
+    fluxcd
+    incus
     kubectl
     kubelogin-oidc
-    talosctl
-    fluxcd
-    cilium-cli
-    sshm
+    omnictl
     opentofu
-    incus
     remmina
+    sshm
+    talosctl
 
-    # ── Android / Waydroid ────────────────────────────────────
+    # ── Android / Waydroid ───────────────────────────────────
     android-tools
     waydroid
-    waydroid-nftables
     waydroid-helper
+    waydroid-nftables
 
     # ── Communication ────────────────────────────────────────
-    vesktop
     fluxer-canary-bin
     signal-desktop
+    vesktop
 
     # ── Media / Creative ─────────────────────────────────────
-    spotify
-    vlc
-    obs-studio
     #davinci-resolve
     kicad
+    obs-studio
+    spotify
+    vlc
 
-    # ── Gaming ────────────────────────────────────────────────
-    steam
-    heroic
-    satisfactorymodmanager
+    # ── Gaming ───────────────────────────────────────────────
     bs-manager
+    heroic
     modrinth-app
+    satisfactorymodmanager
+    steam
 
     # ── Security / VPN / Passwords ───────────────────────────
-    proton-vpn-cli
+    openvpn
     pangolin-cli
     piper
+    proton-vpn-cli
+    yubioath-flutter
 
-    # ── local llm ────────────────────────────────────────────
+    # ── Local LLM ────────────────────────────────────────────
     llama-cpp-vulkan
   ];
 
