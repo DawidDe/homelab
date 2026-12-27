@@ -37,6 +37,8 @@ spec:
               s3:
                 enabled: true
                 bucket: nextcloud
+                usePathStyle: true
+                autoCreate: false
                 existingSecret: nextcloud-s3-secrets
                 secretKeys:
                   host: host
