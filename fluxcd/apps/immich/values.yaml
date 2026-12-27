@@ -39,6 +39,13 @@ data:
         library:
           existingClaim: immich-library
 
+    server:
+      controllers:
+        main:
+          pod:
+            labels:
+              cluster.local/expose: "newt"
+
     machine-learning:
       controllers:
         main:
