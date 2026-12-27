@@ -36,7 +36,7 @@ spec:
             objectStore:
               s3:
                 enabled: true
-                bucket: nextcloud
+                bucket: nextcloud-data
                 usePathStyle: true
                 autoCreate: false
                 existingSecret: nextcloud-s3-secrets
