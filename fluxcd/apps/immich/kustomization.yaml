@@ -9,4 +9,5 @@ resources:
   - config.yaml
   - secrets.yaml
   - cluster.yaml
+  - backup.yaml
   - pvs.yaml

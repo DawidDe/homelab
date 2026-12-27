@@ -34,3 +34,20 @@ spec:
       postInitApplicationSQL:
         - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
         - CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE;
+
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://immich-backup/
+      endpointURL: https://s3.dawidde.de
+      s3Credentials:
+        accessKeyId:
+          key: accessId
+          name: immich-backup-s3-secrets
+        secretAccessKey:
+          key: accessSecret
+          name: immich-backup-s3-secrets
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
+    retentionPolicy: 30d
