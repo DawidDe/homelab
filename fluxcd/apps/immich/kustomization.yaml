@@ -11,3 +11,4 @@ resources:
   - cluster.yaml
   - backup.yaml
   - pvs.yaml
+  - networkpolicy.yaml
