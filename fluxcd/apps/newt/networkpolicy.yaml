@@ -36,5 +36,5 @@ spec:
             - port: "8096"
               protocol: TCP
             # Nextcloud
-            - port: "8080"
+            - port: "80"
               protocol: TCP
