@@ -35,3 +35,6 @@ spec:
             # Jellyfin
             - port: "8096"
               protocol: TCP
+            # Nextcloud
+            - port: "8080"
+              protocol: TCP

@@ -8,3 +8,4 @@ resources:
   - values.yaml
   - secrets.yaml
   - cluster.yaml
+  - networkpolicy.yaml
