@@ -32,3 +32,6 @@ spec:
             # Immich
             - port: "2283"
               protocol: TCP
+            # Jellyfin
+            - port: "8096"
+              protocol: TCP
