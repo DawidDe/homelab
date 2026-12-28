@@ -41,6 +41,18 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    - toFQDNs:
+        - matchName: "pocket-id.dawidde.de"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: "smtp.eu.mailgun.org"
+      toPorts:
+        - ports:
+            - port: "465"
+              protocol: TCP
 
 ---
 apiVersion: cilium.io/v2
