@@ -32,6 +32,12 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
+    - toFQDNs:
+        - matchName: "s3.dawidde.de"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 
 ---
 apiVersion: cilium.io/v2
