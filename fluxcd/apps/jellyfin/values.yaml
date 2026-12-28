@@ -5,6 +5,8 @@ metadata:
   namespace: jellyfin
 data:
   values.yaml: |
+    podLabels:
+      cluster.local/expose: "newt"
     service:
       portName: http
     metrics:
