@@ -11,11 +11,46 @@ data:
     }
 
     // ---------- Discovery ----------
-    discovery.kubernetes "nodes"    { role = "node" }
-    discovery.kubernetes "pods"     { role = "pod" }
-    discovery.kubernetes "services" { role = "service" }
+    discovery.kubernetes "nodes"     { role = "node" }
+    discovery.kubernetes "pods"      { role = "pod" }
+    discovery.kubernetes "services"  { role = "service" }
+    discovery.kubernetes "endpoints" { role = "endpoints" }
 
-    // ---------- Metrics: kubelet + cAdvisor ----------
+    // ---------- Metrics: Alloy self ----------
+    prometheus.exporter.self "alloy" {}
+
+    prometheus.scrape "alloy" {
+      job_name        = "alloy"
+      scrape_interval = "60s"
+      targets         = prometheus.exporter.self.alloy.targets
+      forward_to      = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: Kubernetes API server ----------
+    discovery.relabel "kube_apiserver" {
+      targets = discovery.kubernetes.endpoints.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_service_name", "__meta_kubernetes_endpoint_port_name"]
+        regex         = "default;kubernetes;https"
+        action        = "keep"
+      }
+    }
+
+    prometheus.scrape "kube_apiserver" {
+      job_name        = "kube-apiserver"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.kube_apiserver.output
+      scheme          = "https"
+      tls_config {
+        ca_file     = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+        server_name = "kubernetes"
+      }
+      bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: kubelet + cAdvisor + probes + resource ----------
     discovery.relabel "nodes" {
       targets = discovery.kubernetes.nodes.targets
       rule {
@@ -34,7 +69,8 @@ data:
         insecure_skip_verify = true
       }
       bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
-      forward_to        = [prometheus.remote_write.default.receiver]
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
     }
 
     prometheus.scrape "cadvisor" {
@@ -48,10 +84,41 @@ data:
         insecure_skip_verify = true
       }
       bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
-      forward_to        = [prometheus.remote_write.default.receiver]
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
     }
 
-    // ---------- Metrics: kube-state-metrics (by service label) ----------
+    prometheus.scrape "kubelet_probes" {
+      job_name        = "kubelet-probes"
+      scrape_interval = "60s"
+      metrics_path    = "/metrics/probes"
+      targets         = discovery.relabel.nodes.output
+      scheme          = "https"
+      tls_config {
+        ca_file              = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+        insecure_skip_verify = true
+      }
+      bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    prometheus.scrape "kubelet_resource" {
+      job_name        = "kubelet-resource"
+      scrape_interval = "60s"
+      metrics_path    = "/metrics/resource"
+      targets         = discovery.relabel.nodes.output
+      scheme          = "https"
+      tls_config {
+        ca_file              = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+        insecure_skip_verify = true
+      }
+      bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: kube-state-metrics (if deployed) ----------
     discovery.relabel "ksm" {
       targets = discovery.kubernetes.services.targets
       rule {
@@ -69,10 +136,11 @@ data:
       job_name        = "kube-state-metrics"
       scrape_interval = "60s"
       targets         = discovery.relabel.ksm.output
-      forward_to      = [prometheus.remote_write.default.receiver]
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
     }
 
-    // ---------- Metrics: node-exporter (by pod label) ----------
+    // ---------- Metrics: node-exporter (if deployed) ----------
     discovery.relabel "node_exporter" {
       targets = discovery.kubernetes.pods.targets
       rule {
@@ -90,21 +158,235 @@ data:
       job_name        = "node-exporter"
       scrape_interval = "60s"
       targets         = discovery.relabel.node_exporter.output
-      forward_to      = [prometheus.remote_write.default.receiver]
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
     }
 
-    // ---------- Metrics: annotated pods ----------
+    // ---------- Metrics: CoreDNS ----------
+    discovery.relabel "coredns" {
+      targets = discovery.kubernetes.pods.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_k8s_app", "__meta_kubernetes_pod_container_port_number"]
+        regex         = "kube-system;kube-dns;9153"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_node_name"]
+        target_label  = "node"
+      }
+    }
+
+    prometheus.scrape "coredns" {
+      job_name        = "coredns"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.coredns.output
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: Cilium & Hubble (active once prometheus.enabled=true) ----------
+    discovery.relabel "cilium" {
+      targets = discovery.kubernetes.pods.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_k8s_app", "__meta_kubernetes_pod_container_port_number"]
+        regex         = "kube-system;cilium;(9962|9965)"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_node_name"]
+        target_label  = "node"
+      }
+    }
+
+    prometheus.scrape "cilium" {
+      job_name        = "cilium"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.cilium.output
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    discovery.relabel "cilium_operator" {
+      targets = discovery.kubernetes.pods.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_container_port_number"]
+        regex         = "kube-system;cilium-operator;9963"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_node_name"]
+        target_label  = "node"
+      }
+    }
+
+    prometheus.scrape "cilium_operator" {
+      job_name        = "cilium-operator"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.cilium_operator.output
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: CloudNativePG (operator + all DB clusters) ----------
+    discovery.relabel "cnpg_clusters" {
+      targets = discovery.kubernetes.pods.targets
+      rule {
+        source_labels = ["__meta_kubernetes_pod_label_cnpg_io_cluster"]
+        regex         = "(.+)"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_container_port_number"]
+        regex         = "9187"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_label_cnpg_io_cluster"]
+        target_label  = "cnpg_cluster"
+      }
+    }
+
+    prometheus.scrape "cnpg_clusters" {
+      job_name        = "cnpg"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.cnpg_clusters.output
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    discovery.relabel "cnpg_operator" {
+      targets = discovery.kubernetes.pods.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_container_port_number"]
+        regex         = "cloudnative-pg;cloudnative-pg;8080"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+    }
+
+    prometheus.scrape "cnpg_operator" {
+      job_name        = "cnpg-operator"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.cnpg_operator.output
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: Longhorn ----------
+    discovery.relabel "longhorn" {
+      targets = discovery.kubernetes.endpoints.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_service_name", "__meta_kubernetes_endpoint_port_number"]
+        regex         = "longhorn-system;longhorn-backend;9500"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_node_name"]
+        target_label  = "node"
+      }
+    }
+
+    prometheus.scrape "longhorn" {
+      job_name        = "longhorn"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.longhorn.output
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: External Secrets Operator ----------
+    discovery.relabel "external_secrets" {
+      targets = discovery.kubernetes.pods.targets
+      rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_container_port_number"]
+        regex         = "external-secrets-operator;external-secrets;8080"
+        action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+    }
+
+    prometheus.scrape "external_secrets" {
+      job_name        = "external-secrets"
+      scrape_interval = "60s"
+      targets         = discovery.relabel.external_secrets.output
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
+    }
+
+    // ---------- Metrics: annotated pods (covers Flux controllers & future apps) ----------
     discovery.relabel "pods_metrics" {
       targets = discovery.kubernetes.pods.targets
       rule {
+        source_labels = ["__meta_kubernetes_pod_phase"]
+        regex         = "Succeeded|Failed|Completed"
+        action        = "drop"
+      }
+      rule {
         source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
-        regex         = "kube-state-metrics|prometheus-node-exporter"
+        regex         = "kube-state-metrics|prometheus-node-exporter|cloudnative-pg|external-secrets|cilium-operator"
+        action        = "drop"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_label_k8s_app"]
+        regex         = "kube-dns|cilium"
+        action        = "drop"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_label_cnpg_io_cluster"]
+        regex         = "(.+)"
         action        = "drop"
       }
       rule {
         source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_scrape"]
         regex         = "true"
         action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_scheme"]
+        regex         = "(https?)"
+        target_label  = "__scheme__"
       }
       rule {
         source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_path"]
@@ -129,27 +411,49 @@ data:
         source_labels = ["__meta_kubernetes_pod_container_name"]
         target_label  = "container"
       }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_node_name"]
+        target_label  = "node"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+        target_label  = "app"
+      }
     }
 
     prometheus.scrape "pods" {
       job_name        = "annotated-pods"
       scrape_interval = "60s"
       targets         = discovery.relabel.pods_metrics.output
-      forward_to      = [prometheus.remote_write.default.receiver]
+      tls_config {
+        insecure_skip_verify = true
+      }
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
     }
 
-    // ---------- Metrics: annotated services ----------
+    // ---------- Metrics: annotated services (scraped per backing endpoint) ----------
     discovery.relabel "services_metrics" {
-      targets = discovery.kubernetes.services.targets
+      targets = discovery.kubernetes.endpoints.targets
       rule {
         source_labels = ["__meta_kubernetes_service_label_app_kubernetes_io_name"]
         regex         = "kube-state-metrics|prometheus-node-exporter"
         action        = "drop"
       }
       rule {
+        source_labels = ["__meta_kubernetes_service_name"]
+        regex         = "longhorn-backend|kube-dns"
+        action        = "drop"
+      }
+      rule {
         source_labels = ["__meta_kubernetes_service_annotation_prometheus_io_scrape"]
         regex         = "true"
         action        = "keep"
+      }
+      rule {
+        source_labels = ["__meta_kubernetes_service_annotation_prometheus_io_scheme"]
+        regex         = "(https?)"
+        target_label  = "__scheme__"
       }
       rule {
         source_labels = ["__meta_kubernetes_service_annotation_prometheus_io_path"]
@@ -170,21 +474,29 @@ data:
         source_labels = ["__meta_kubernetes_service_name"]
         target_label  = "service"
       }
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
     }
 
     prometheus.scrape "services" {
       job_name        = "annotated-services"
       scrape_interval = "60s"
       targets         = discovery.relabel.services_metrics.output
-      forward_to      = [prometheus.remote_write.default.receiver]
+      tls_config {
+        insecure_skip_verify = true
+      }
+      clustering { enabled = true }
+      forward_to = [prometheus.remote_write.default.receiver]
     }
 
-    // ---------- Logs ----------
+    // ---------- Logs: all pod containers (keeps Failed pod logs) ----------
     discovery.relabel "pods_logs" {
       targets = discovery.kubernetes.pods.targets
       rule {
         source_labels = ["__meta_kubernetes_pod_phase"]
-        regex         = "Succeeded|Failed|Completed"
+        regex         = "Succeeded|Completed"
         action        = "drop"
       }
       rule {
@@ -216,6 +528,14 @@ data:
 
     loki.source.kubernetes "pods" {
       targets    = discovery.relabel.pods_logs.output
+      forward_to = [loki.write.default.receiver]
+      clustering { enabled = true }
+    }
+
+    // ---------- Logs: Kubernetes cluster events ----------
+    loki.source.kubernetes_events "cluster_events" {
+      job_name   = "kubernetes/events"
+      log_format = "logfmt"
       forward_to = [loki.write.default.receiver]
     }
 
