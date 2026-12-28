@@ -25,6 +25,13 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
 
 ---
 apiVersion: cilium.io/v2
@@ -51,4 +58,23 @@ spec:
       toPorts:
         - ports:
             - port: "8000"
+              protocol: TCP
+
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: redis
+  namespace: nextcloud
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: nextcloud
+      toPorts:
+        - ports:
+            - port: "6379"
               protocol: TCP
