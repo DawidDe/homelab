@@ -63,6 +63,7 @@ spec:
 
           redis:
             enabled: true
+            architecture: standalone
             auth:
               enabled: true
               existingSecret: nextcloud-redis-secrets
@@ -70,9 +71,6 @@ spec:
             global:
               storageClass: longhorn
             master:
-              persistence:
-                enabled: false
-            replica:
               persistence:
                 enabled: false
 
