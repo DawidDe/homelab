@@ -6,7 +6,11 @@
     "docker:pinDigests"
   ],
   "dependencyDashboardApproval": false,
-  "platformAutomerge": true,
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "none",
+  "prCreation": "immediate",
+  "automerge": false,
+  "platformAutomerge": false,
 
   "enabledManagers": [
     "nix",
@@ -50,23 +54,21 @@
       "versioning": "regex:^(?<compatibility>ee-)(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
-      "description": "Group all container image updates together",
-      "matchDatasources": ["docker"],
-      "groupName": "container images"
+      "description": "Allow digest updates without upstream release timestamps",
+      "matchUpdateTypes": ["digest"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
       "description": "Automerge patch/minor container image updates (Nix + regex)",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "automerge": true,
-      "ignoreTests": true
+      "automerge": true
     },
     {
       "description": "Automerge patch/minor Flux updates",
       "matchManagers": ["flux"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "automerge": true,
-      "ignoreTests": true
+      "automerge": true
     }
   ]
 }
